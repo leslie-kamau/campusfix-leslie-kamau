@@ -333,6 +333,30 @@ sendNotification(userId, message) from the Notification subsystem (owned by Oino
 ​Ticket.updateStatus(): Changes the internal state variable only if validateistungsManager returns true.
 ​Category.isEmergency(): Calculates priority weight based on category type (e.g., electrical/water hazards
 
+Issue Reporting Subsystem: Owner: Leslie Kamau | Reviewer: Obande Edgar
+User Authentication Subsystem: Owner: Obande Edgar | Reviewer: Oino Peauttoh
+Maintenance Scheduling: Owner: Oino Peauttoh | Reviewer: Muli Greta
+Resource Allocation: Owner: Muli Greta | Reviewer: Osoro Lynn
+Notification Subsystem: Owner: Osoro Lynn | Reviewer: Leslie Kamau
+
+
+Subsystem: Issue Reporting & Escalation Core Logic (src/issues/)
+Core Logic Implemented: Input validation for issue descriptions, category matching, priority classification rules, and state transitions (Open \rightarrow In-Progress \rightarrow Resolved).
+Test Case Summary Table (tests/test-cases-leslie-kamau.)
+Partition for Priority Assignment: Low (1–3 days), Medium (24 hrs), High
+
+src/issues/issue.controller.ts.
+Evidence (the test, commit or result): Commit fix(issues): handle missing auth context in issue controller and passing test result for TC-08.
+Found by test: TC-08 (Public Interface Test)
+Retested by (a teammate): Obande Edgar
+  
+Regression Test Added: Added tests/regression_auth_context.test.js to ensure unauthenticated or missing context payloads throw clean 401 Unauthorized errors instead of crashing with a 500 error.
+Part 4: Peer Review Summary
+Teammate Reviewed: Obande Edgar (Sct-253-041/2023) — User Authentication Subsystem  
+
+
+
+
 
 
 
