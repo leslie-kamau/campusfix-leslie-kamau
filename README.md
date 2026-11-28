@@ -1,7 +1,11 @@
 Multimedia university of Kenya
 Leslie Kamau
 Sct-253-012/2022
-campusfix-leslie-kamau/
+Obande Edgar – Sct-253-041/2023  
+Oino Peauttoh – Sct-253-019/2023  
+Muli Greta – Sct-253-026/2024  
+Osoro Lynn – Sct-253-028/2024
+campusfix-team-alpha/
 ├── README.md
 ├── week1/
 │   └── problem-statement.md
@@ -314,6 +318,21 @@ Part B: Use Case to Component
 | UC-04 | Assign Ticket to Technician | Client Web App, API Gateway Router, Issue Management Service, DB Access Layer | Yes |
 | UC-05 | Update Ticket Resolution Status | Client Web App, API Gateway Router, Issue Management Service, Notification Worker, DB Access Layer | Yes |
 | UC-06 | View Maintenance Analytics | Client Web App, API Gateway Router, Analytics Service, DB Access Layer | Yes |
+
+​Ticket (Attributes: ticketId, description, location, status, createdAt; Operations: createTicket(), updateStatus()
+​StatusManager (Operations: validateTransition(), notifyUser()
+​Category (Attributes: categoryId, name
+
+authenticateUser(userId) from the User Management subsystem (owned by Obande Edgar) to verify reporter credentials.
+sendNotification(userId, message) from the Notification subsystem (owned by Oino Peauttoh) to alert users upon status changes.
+
+1. Classes Implemented: Ticket, StatusManager, and Category.
+​2. Operations with Real Logic:
+​Ticket.createTicket(): Validates that description and location are non-empty strings before instantiating.
+​StatusManager.validateTransition(): Enforces logical workflow rules (e.g., cannot transition from Closed back to In Progress).
+​Ticket.updateStatus(): Changes the internal state variable only if validateistungsManager returns true.
+​Category.isEmergency(): Calculates priority weight based on category type (e.g., electrical/water hazards
+
 
 
 
