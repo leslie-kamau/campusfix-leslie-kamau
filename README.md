@@ -1,12 +1,8 @@
 Multimedia university of Kenya
 Leslie Kamau
 Sct-253-012/2022
-Obande Edgar Sct-253-041/2023
-Oino Peauttoh Sct-253-019/2023
-Muli Greta Sct-253-026/2024
-Osoro Lynn Sct-253-028/2024
-campus-team-alpha
 ├── README.md
+architeture.md
 ├── week5/ design-spec.md
 
 
@@ -16,11 +12,12 @@ campus-team-alpha
  1. System Overview
 CampusFix is an online issue-reporting and tracking platform designed for Multimedia University of Kenya to streamline campus maintenance workflows. The system enables students and staff to submit maintenance requests, allows facility managers to assign tasks to technicians, and provides administration with real-time analytics on repair status. The system boundary encompasses the CampusFix web application (client interface, backend API server, background notification worker, and database). External actors sitting outside the boundary include **Students, **Staff/Technicians**, **Facility Administrators**, and external third-party services (**Google OAuth** and **Twilio/SendGrid Communications Gateway**).
 
-## 2. Constraints
-1. **Technical Constraint:** The backend must be containerized and deployed within lightweight server environments with limited RAM (max 1 GB RAM allocated to application runtime). *This limits component choices to lightweight runtime frameworks (e.g., Node.js/TypeScript) rather than heavy enterprise suites.
-2. Organizational Constraint (Time & Team Size): The application must be designed, implemented, and submitted within a single semester by an individual developer (Leslie Kamau). This limits the architectural complexity, precluding microservices in favor of a clean modular monolith.
-3. Organizational Constraint (Budget): The infrastructure cost must remain $0 during initial deployment by utilizing free-tier hosting services (e.g., Vercel/Render and ElephantSQL/Supabase PostgreSQL). This limits automated scaling options and external SaaS API usage limits.
-4. Legal & Standards Constraint:** System data management must strictly comply with the Kenya Data Protection Act (2019) regarding student and staff personal data storage. *This limits data storage choices to encrypted storage protocols and forces authentication records to redact personally identifiable metadata.*
+ 2. Constraints
+1. Technical Constraint:
+ The backend must be containerized and deployed within lightweight server environments with limited RAM (max 1 GB RAM allocated to application runtime). *This limits component choices to lightweight runtime frameworks (e.g., Node.js/TypeScript) rather than heavy enterprise suites.
+3. Organizational Constraint (Time & Team Size): The application must be designed, implemented, and submitted within a single semester by an individual developer (Leslie Kamau). This limits the architectural complexity, precluding microservices in favor of a clean modular monolith.
+4. Organizational Constraint (Budget): The infrastructure cost must remain $0 during initial deployment by utilizing free-tier hosting services (e.g., Vercel/Render and ElephantSQL/Supabase PostgreSQL). This limits automated scaling options and external SaaS API usage limits.
+5. Legal & Standards Constraint:** System data management must strictly comply with the Kenya Data Protection Act (2019) regarding student and staff personal data storage. *This limits data storage choices to encrypted storage protocols and forces authentication records to redact personally identifiable metadata.*
 
 
 
@@ -31,7 +28,7 @@ CampusFix is an online issue-reporting and tracking platform designed for Multim
 > 
 > (Diagram file stored as `architecture-diagram.drawio` / rendered as `architecture-diagram.png`)
 
-# Architectural Design Decisions
+ Architectural Design Decisions
 
  Decision Record 1: Asynchronous Background Processing for Notifications
 Decision: Implement a Redis-backed BullMQ asynchronous job queue for handling email and SMS notifications instead of synchronous HTTP calls inside request handlers.
