@@ -386,27 +386,28 @@ CampusFix is a web-based campus maintenance and issue-reporting system that lets
 
 
 ## Schedule & Task Table (Linked to Issues)
-| Task | Owner | Target Date | Deliverable / Milestone | Issue |
+ Task  Owner  Target Date  Deliverable / Milestone  Issue 
 
-| Workflow, branch protection & templates | Osoro Lynn | Week 9 | `docs/workflow.md`, PR/Issue templates, `v0.1.0` live | #1, #2, #8 |
-| Report Issue UI & ticket list | Obande Edgar | Week 9 | Working form & list view | #3 |
-| Input validation & test suite | Leslie Kamau | Week 9 | Validator module & unit tests | #4, #7, #9 |
-| Ticket service logic | Oino Peauttoh | Week 9 | Issue creation & retrieval logic | #5 |
-| Persistent DB & `/health` endpoint | Muli Greta | Week 9 | Database persistence & health check | #6 |
-| Plan, risk register, logs & reflections | Leslie Kamau | Week 9 | Complete Week 9 `docs/` artifacts | #10 |
-| Filtering & search | Obande Edgar | Week 10 | Filter/search UI & query support | #11 |
-| Status transition logic | Oino Peauttoh | Week 11 | Ticket lifecycle state transitions | #12 |
-| DB indexing & pagination | Muli Greta | Week 12 | Faster queries on larger datasets | #13 |
-| Integration testing | Oino Peauttoh | Week 13 | API & DB integration test suite | #14 |
-| Final QA & release | Muli Greta | Week 14 | Final verified release & handoff | #15 |
+ Workflow, branch protection & templates  Osoro Lynn  Week 9  `docs/workflow.md`, PR/Issue templates, `v0.1.0` live | #1, #2, #8 |
+ Report Issue UI & ticket list |
+ Obande Edgar  Week 9  Working form & list view  #3 
+ Input validation & test suite  Leslie Kamau  Week 9  Validator module & unit tests  #4, #7, #9 
+ Ticket service logic  Oino Peauttoh  Week 9  Issue creation & retrieval logic  #5 
+ Persistent DB & `/health` endpoint  Muli Greta | Week 9  Database persistence & health check  #6 
+ Plan, risk register, logs & reflections  Leslie Kamau  Week 9  Complete Week 9 `docs/` artifacts  #10 
+ Filtering & search  Obande Edgar  Week 10  Filter/search UI & query support  #11 
+| Status transition logic  Oino Peauttoh  Week 11  Ticket lifecycle state transitions  #12 
+ DB indexing & pagination | Muli Greta  Week 12  Faster queries on larger datasets  #13 
+ Integration testing  Oino Peauttoh | Week 13 | API & DB integration test suite  #14 
+ Final QA & release | Muli Greta | Week 14  Final verified release & handoff  #15 |
 # CampusFix Risk Register
 
-| ID | Risk | Type | Likelihood | Impact | Strategy | Owner | Mitigation / Response Plan |
+ ID | Risk | Type | Likelihood | Impact | Strategy  Owner  Mitigation / Response Plan 
 
-| R1 | Host outage or deployment failure on live platform | Technology | Medium | High | Contingency | Osoro Lynn | Monitor `/health` and host logs; roll back to last known good tag (`v0.1.0`) and re-verify DB connection. |
-| R2 | Frequent merge conflicts as 5 members edit shared code | People | High | Medium | Minimise | Leslie Kamau | Use small task branches, pull `main` often, resolve conflicts with co-author, and run tests before merge. |
-| R3 | Accidental commit of API keys or DB credentials | Tools | Low | High | Avoid | Osoro Lynn | Store secrets only in env vars, keep `.env.example` names-only, and audit git history before releases. |
-| R4 | Scope creep beyond core maintenance ticketing | Requirements | Medium | Medium | Avoid | Oino Peauttoh | Prioritize core use cases first and defer optional enhancements to later weeks/issues. |
-| R5 | Underestimating time needed for debugging/CI setup | Estimation | Medium | Medium | Minimise | Leslie Kamau | Break tasks into small PRs early in the week and buffer time for reviews and fixes. |
-| R6 | Teammate unavailability due to exams or timetable clashes | Organisation | Medium | Medium | Contingency | Obande Edgar | Document interfaces clearly, reassign blocking tasks early, and review PRs asynchronously. |
+ R1  Host outage or deployment failure on live platform  Technology  Medium  High  Contingency  Osoro Lynn  Monitor `/health` and host logs; roll back to last known good tag (`v0.1.0`) and re-verify DB connection. 
+ R2  Frequent merge conflicts as 5 members edit shared code  People  High  Medium  Minimise  Leslie Kamau  Use small task branches, pull `main` often, resolve conflicts with co-author, and run tests before merge. 
+ R3  Accidental commit of API keys or DB credentials  Tools  Low  High  Avoid  Osoro Lynn  Store secrets only in env vars, keep `.env.example` names-only, and audit git history before releases. 
+ R4  Scope creep beyond core maintenance ticketing  Requirements | Medium  Medium  Avoid  Oino Peauttoh  Prioritize core use cases first and defer optional enhancements to later weeks/issues. 
+R5  Underestimating time needed for debugging/CI setup  Estimation  Medium  Medium  Minimise  Leslie Kamau  Break tasks into small PRs early in the week and buffer time for reviews and fixes. 
+ R6  Teammate unavailability due to exams or timetable clashes Organisation  Medium | Medium Contingency  Obande Edgar  Document interfaces clearly, reassign blocking tasks early, and review PRs asynchronously. 
 
