@@ -411,6 +411,13 @@ CampusFix is a web-based campus maintenance and issue-reporting system that lets
 R5  Underestimating time needed for debugging/CI setup  Estimation  Medium  Medium  Minimise  Leslie Kamau  Break tasks into small PRs early in the week and buffer time for reviews and fixes. 
  R6  Teammate unavailability due to exams or timetable clashes Organisation  Medium | Medium Contingency  Obande Edgar  Document interfaces clearly, reassign blocking tasks early, and review PRs asynchronously. 
 
+
+
+
+
+README.md
+WEEK/ 10
+
 Individual Deliverables (Leslie Kamau):
 At least 3+ merged PRs linked to issues (and at least 4 meaningful commits total across checkpoints), plus at least 3 bad-input test cases for your subsystem and tests proving unauthorized users are refused.  
 individual/leslie-kamau-tools.md with real before/after linter findings, real coverage percentages on your modules, commit links for your top 3 fixes, and an ~80-word reflection.  
@@ -419,12 +426,124 @@ A peer review of a teammate's diagram or PR with at least two findings recorded 
 Team Deliverables:
 Third use case (closing a ticket + reporter notification or maintenance officer report) deployed end-to-end, plus server-side validation, error handling (no stack traces in production), auth/role enforcement, DB migrations + seed script, .env.example & env-based config, safe logging (no passwords/PII), and ≥5 integration tests across ≥2 subsystems in CI.  
 CI checks for linter, type checker (if applicable), test coverage threshold, and the traceability check script—each failing the build on error—with output saved to docs/evidence/traceability-check.txt.  
-docs/model-validation.md (fixing ≥3 real diagram/doc/code inconsistencies), docs/glossary.md (≥10 terms), docs/workflow.md (stating whether model or code is source of truth for class structure), docs/traceability-matrix.md (FR/NFR IDs, links to code & tests, orphan analysis, counts), and docs/certification-evidence.md (~1 page covering existing evidence, gaps, and a high-harm user risk traced end-to-end).  
+docs/model-validation.md (fixing ≥3 real diagram/doc/code inconsistencies), docs/glossary.md (≥10 terms), docs/workflow.md (stating whether model or code is source of truth for class structure), docs/traceability-matrix.md (FR/NFR IDs, links to code & tests, orphan analysis, counts), and docs/certification-evidence.md (~1 page covering existing evidence, gaps, and a high-harm user risk traced end-to-end).
 
 
-      - name: Traceability check
-        run: |
-          mkdir -p docs/evidence
-          python scripts/check_traceability.py | tee docs/evidence/traceability-check.txt
-          
+* **Request ID:** CR-01 (Linked GitHub Issue: `#42`)
+* **Requested By:** Campus Facilities Management / Course Lecturer (ICS 2314)
+* **Date Logged:** 2026-12-15
+* **Title:** Add Ticket Priority Levels and Automated SLA Escalation Rules
+* **Description:** Currently, CampusFix processes all maintenance tickets in strict FIFO order without urgency differentiation. Facilities staff require a `priority` field (`Low`, `Medium`, `High`, `Urgent`) on all maintenance tickets (defaulting to `Medium` when omitted) and an automated SLA check that flags overdue `High` and `Urgent` tickets for escalation.
+* **Classification Type:** **Functionality Addition**
+  * **Reason:** The existing system operates without defects per original specification, and no external OS/runtime environment has changed; this introduces a new business capability (urgency-based triage and SLA tracking) requested post-release.
+* **Priority:** High
+* **Affected Items:**
+  * **Requirements:** `REQ-04` (Ticket Creation), `REQ-09` (Ticket Queue & Triage), `REQ-12` (Supervisor Notifications)
+  * **Design:** Ticket Entity Schema, Sequence Diagram `SEQ-02` (Submit Ticket), Class Diagram `CLS-01` (`Ticket`, `TriageService`)
+  * **Code:** `src/models/ticket.py`, `src/services/triage_service.py`, `src/api/tickets_controller.py`, `src/ui/dashboard.js`, `migrations/002_add_ticket_priority.sql`
+  * **Tests:** `tests/test_triage_service.py`, `tests/test_tickets_api.py`, `tests/test_migrations.py`
+  * **Documentation:** `docs/SRS.md`, `docs/use-cases.md`, `docs/traceability-matrix.md`, `docs/glossary.md`, `CHANGELOG.md`
+* **Decision:** **Accepted**
+  * **Decided By:** CampusFix Change Control Board (Leslie Kamau, Obande Edgar, Oino Peauttoh, Muli Greta, Osoro Lynn)
+  * **Rationale:** High operational value for campus safety (e.g., burst pipes or electrical hazards require immediate escalation), low architectural risk, and fits within the Week 13 maintenance window.
+ 
+* 
+# Impact Analysis: CR-01 (Ticket Priority & SLA Escalation)
+
+## 1. Traceability & Affected Artifacts
+* **Requirements (`docs/SRS.md`):**
+  * Update `FR-04` to accept an optional `priority` attribute (`Low`, `Medium`, `High`, `Urgent`), defaulting to `Medium`.
+  * Add `FR-15`: Tickets marked `Urgent` must set an SLA deadline of 4 hours; `High` sets 24 hours; `Medium` sets 72 hours; `Low` sets 168 hours.
+* **Design (`docs/diagrams/`):**
+  * Update `Ticket` class in `CLS-01` to include `priority: PriorityEnum` and `sla_due_at: datetime`.
+  * Update `SEQ-02` to include `TriageService.assign_sla(ticket)` during ticket creation.
+* **Code Files & Functions:**
+  * `src/models/ticket.py` -> `Ticket.__init__()`, `Ticket.to_dict()` (Owner: Oino Peauttoh)
+  * `src/services/triage_service.py` -> `calculate_sla_deadline()`, `is_ticket_overdue()` (Owner: Leslie Kamau)
+  * `src/api/tickets_controller.py` -> `create_ticket()`, `update_ticket_priority()` (Owner: Obande Edgar)
+  * `src/services/notification_service.py` -> `dispatch_escalation_alert()` (Owner: Osoro Lynn)
+  * `src/ui/dashboard.js` -> `renderTicketRow()`, `filterByPriority()` (Owner: Muli Greta)
+* **Tests (Unit, Integration, Boundary & Abnormal):**
+  * Unit tests for SLA calculation across all 4 priority tiers (`test_triage_service.py`).
+  * **Boundary tests:** Ticket evaluated at exact SLA expiration timestamp (`now == sla_due_at`) and 1 second past (`now == sla_due_at + 1s`).
+  * **Abnormal input tests:** Submitting invalid priority strings (e.g., `"CRITICAL"`, `""`, `None`, SQL injection payload, numeric `999`) returns `400 Bad Request` without crashing.
+* **Database & Stored Data:**
+  * **Yes — Schema Change Required:** Add `priority VARCHAR(16) NOT NULL DEFAULT 'Medium'` and `sla_due_at TIMESTAMP NULL` to the `tickets` table.
+  * **Migration Strategy:** Idempotent SQL/Python migration (`migrations/002_add_ticket_priority.py`) that checks column existence before altering and backfills existing rows safely.
+* **Other Systems:**
+  * Email/Webhook alert templates (`notification_service`) must include `[URGENT]` prefix in subject lines.
+
+## 2. Risk Assessment
+| Risk ID | Risk Description | Likelihood | Impact | Mitigation |
+| :--- | :--- | :--- | :--- | :--- |
+| **RSK-01** | Existing tickets in production have `NULL` priority, breaking UI sorting/filtering. | Medium | High | Backfill all legacy records with `'Medium'` and default `sla_due_at` in migration script. |
+| **RSK-02** | Rollback to `v1.0.0` fails if `v1.0.0` uses strict `SELECT *` ORM mapping against extra columns. | Low | High | Verify `v1.0.0` model ignores unknown columns, or keep rollback down-script tested on staging copy. |
+| **RSK-03** | Timezone mismatch (UTC vs EAT `UTC+3`) causes premature SLA escalation. | Medium | Medium | Store and compare all `sla_due_at` timestamps strictly in UTC. |
+
+## 3. Three-Point Effort Estimates (Person-Days)
+Formula: $E = \frac{O + 4M + P}{6}$
+
+| Task | Owner | Optimistic ($O$) | Most Likely ($M$) | Pessimistic ($P$) | Expected ($E$) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| DB Migration & Model Update | Oino Peauttoh | 0.25 | 0.50 | 1.00 | **0.54** |
+| Triage & SLA Engine + Tests | Leslie Kamau | 0.50 | 0.75 | 1.25 | **0.79** |
+| Ticket API Validation & Endpoints | Obande Edgar | 0.25 | 0.50 | 0.75 | **0.50** |
+| Escalation Alert Integration | Osoro Lynn | 0.25 | 0.50 | 1.00 | **0.54** |
+| Dashboard Priority Filter & Badges | Muli Greta | 0.50 | 0.75 | 1.25 | **0.79** |
+| Regression, Release & Rollback Drill | Full Team | 0.25 | 0.50 | 0.75 | **0.50** |
+| **Subtotal** | | | | | **3.66** |
+| **Contingency Buffer (20%)** | | | | | **0.73** |
+| **Total Estimated Effort** | | | | | **4.39 person-days** |
+
+
+# Deployment & Rollback Log
+
+## Release `v1.1.0` (CR-01)
+* **Date:** 2026-12-15
+* **Deployed Commit / Tag:** `v1.1.0`
+* **Live Health Endpoint Check (`/health`):**
+  * Response: `{"status": "ok", "version": "1.1.0", "db_migration": "002_applied"}`
+* **Live Verification Checks:**
+  1. Verified legacy tickets created under `v1.0.0` still load intact with backfilled `priority: "Medium"`.
+  2. Submitted a test ticket with `priority: "Urgent"` and confirmed `sla_due_at` was set to `+4 hours` UTC and appeared at the top of the technician queue.
+
+---
+
+## Rollback Drill (`v1.1.0` -> `v1.0.0` -> `v1.1.0`)
+* **Date & Start Time:** 2026-12-15 15:10 EAT
+* **Total Duration:** 6 minutes 20 seconds
+* **Steps Executed:**
+  1. Triggered platform rollback / redeployed git tag `v1.0.0` (`15:10` – `15:12 EAT`).
+  2. Queried `/health` endpoint -> confirmed `"version": "1.0.0"`.
+  3. Tested `v1.0.0` live functionality: listed existing tickets and submitted a standard ticket without `priority` -> succeeded (`HTTP 201`), confirming backward compatibility with the migrated database schema.
+  4. Rolled forward to tag `v1.1.0` (`15:14` – `15:16 EAT`), re-ran idempotent migration check (`002_add_ticket_priority.py`), and verified `/health` returned `"version": "1.1.0"`.
+* **Contingency Plan if Migration Broke `v1.0.0`:**
+  * Because `002_add_ticket_priority.py` is strictly additive (adds nullable/defaulted columns without dropping or renaming `v1.0.0` columns), `v1.0.0` continued operating cleanly. If `v1.0.0` had failed due to strict schema validation, we would restore the pre-release database snapshot (`backup_pre_v1.1.0.sql`) taken immediately before deployment, verify `v1.0.0` health, and patch `v1.1.0` before re-attempting rollout.
+
+---
+
+## First-Hour Post-Release Monitoring (`15:17` – `16:17 EAT`)
+* **Health Endpoint Polling:** Checked `/health` every 10 minutes — `100%` uptime (`HTTP 200`, `"version": "1.1.0"`).
+* **Observed Log Warnings / Errors & Actions Taken:**
+  * `15:34 EAT` — `WARNING: InvalidPriorityError: Unsupported priority level: 'urgent'` (lowercase input from manual QA test).
+  * **Action Taken:** Confirmed API properly returned `HTTP 400` with descriptive JSON error message (`Allowed values: Low, Medium, High, Urgent`); no unhandled `500` errors occurred.
+ 
+  * # Individual Refactoring Report — Leslie Kamau (`Sct-253-012/2022`)
+
+* **Subsystem:** Ticket Triage & SLA Engine (`src/services/triage_service.py`)
+* **Refactoring Commit:** `[commit-hash]` — `Refactor: extract SLA threshold lookup and guard clause in triage_service`
+* **Pull Request:** `#51` (`refactor/leslie-triage-smell`)
+
+## 1. Code Smell Identified
+* **Smell Type:** Long Method & Repeated Conditional Logic (`if/elif` chain for priority thresholds mixed with timestamp parsing).
+* **Location:** `src/services/triage_service.py` (lines 18–46 in `v1.1.0`).
+* **Original Snippet:**
+  ```python
+
+
+  
+  
+README.md
+WEEK/ 12
+
 
