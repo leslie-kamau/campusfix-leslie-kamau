@@ -411,3 +411,20 @@ CampusFix is a web-based campus maintenance and issue-reporting system that lets
 R5  Underestimating time needed for debugging/CI setup  Estimation  Medium  Medium  Minimise  Leslie Kamau  Break tasks into small PRs early in the week and buffer time for reviews and fixes. 
  R6  Teammate unavailability due to exams or timetable clashes Organisation  Medium | Medium Contingency  Obande Edgar  Document interfaces clearly, reassign blocking tasks early, and review PRs asynchronously. 
 
+Individual Deliverables (Leslie Kamau):
+At least 3+ merged PRs linked to issues (and at least 4 meaningful commits total across checkpoints), plus at least 3 bad-input test cases for your subsystem and tests proving unauthorized users are refused.  
+individual/leslie-kamau-tools.md with real before/after linter findings, real coverage percentages on your modules, commit links for your top 3 fixes, and an ~80-word reflection.  
+Saved raw tool outputs under docs/evidence/ (e.g., docs/evidence/leslie-kamau-lint-before.txt, docs/evidence/leslie-kamau-coverage.txt).  
+A peer review of a teammate's diagram or PR with at least two findings recorded in a PR review or docs/reviews/.  
+Team Deliverables:
+Third use case (closing a ticket + reporter notification or maintenance officer report) deployed end-to-end, plus server-side validation, error handling (no stack traces in production), auth/role enforcement, DB migrations + seed script, .env.example & env-based config, safe logging (no passwords/PII), and ≥5 integration tests across ≥2 subsystems in CI.  
+CI checks for linter, type checker (if applicable), test coverage threshold, and the traceability check script—each failing the build on error—with output saved to docs/evidence/traceability-check.txt.  
+docs/model-validation.md (fixing ≥3 real diagram/doc/code inconsistencies), docs/glossary.md (≥10 terms), docs/workflow.md (stating whether model or code is source of truth for class structure), docs/traceability-matrix.md (FR/NFR IDs, links to code & tests, orphan analysis, counts), and docs/certification-evidence.md (~1 page covering existing evidence, gaps, and a high-harm user risk traced end-to-end).  
+
+
+      - name: Traceability check
+        run: |
+          mkdir -p docs/evidence
+          python scripts/check_traceability.py | tee docs/evidence/traceability-check.txt
+          
+
