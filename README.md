@@ -126,6 +126,8 @@ FR7 Administrators can export summary reports  UC6 (Generate Maintenance Report)
 
 
 
+
+
 Leslie Kamau Sct-253-012/2022
 README.md
 WEEK/ 5 DESIGN-SPEC.MD
@@ -182,26 +184,24 @@ CampusFix is an online issue-reporting and tracking platform designed for Multim
 * **Options Considered:** 
   1. *MongoDB (NoSQL Document Store):* Flexible schema, easy rapid setup.
   2. *PostgreSQL (Relational DBMS):* Strong ACID guarantees, strict foreign-key integrity, structured schema (Chosen).
-* **Chosen Option and Reasons:** Maintenance reports rely heavily on relational links (e.g., student ID - ticket ID - assigned technician ID -location code). PostgreSQL guarantees ACID compliance and prevents orphaned records.
+* **Chosen Option and Reasons:** Maintenance reports rely heavily on relational links
 * **Trade-off Accepted:** Schema modifications require strict SQL migrations during development compared to dynamic document structures.
 * **Requirements it supports:** FR-02, FR-03, FR-04, FR-05, NFR-05 (Data Compliance).
 
 
 # Architectural Traceability Matrix
 
-## Part A: Component to Requirements & Use Cases
+ Part A: Component to Requirements & Use Cases
 
-| Component | Supported Use Cases | Supported Functional Requirements (FR) | Supported Non-Functional Requirements (NFR) |
-| :--- | :--- | :--- | :--- |
-| **Client Web Application** | UC-01, UC-02, UC-03, UC-04, UC-05, UC-06 | FR-01, FR-02, FR-03, FR-04, FR-05, FR-07 | NFR-01 (Usability) |
-| **API Gateway Router** | UC-01, UC-02, UC-03, UC-04, UC-05, UC-06 | FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07 | NFR-02 (Security), NFR-04 (Availability) |
-| **Authentication & User Service** | UC-01 | FR-01 | NFR-02 (Security), NFR-05 (Privacy/Compliance) |
-| **Issue Management Service** | UC-02, UC-03, UC-04, UC-05 | FR-02, FR-03, FR-04, FR-05 | NFR-03 (Performance) |
-| **Notification Worker** | UC-02, UC-05 | FR-06 | NFR-01 (Latency), NFR-03 (Performance) |
-| **Analytics & Reporting Service** | UC-06 | FR-07 | NFR-03 (Performance) |
-| **Database Access Layer** | UC-01, UC-02, UC-03, UC-04, UC-05, UC-06 | FR-01, FR-02, FR-03, FR-04, FR-05, FR-07 | NFR-05 (Security & Compliance) |
+ Component  Supported Use Cases  Supported Functional Requirements (FR) Supported Non-Functional Requirements
+Client Web Application(Usability) |
+API Gateway Router(performance)
+Authentication & User Service
+Notification Worker
+Analytics & Reporting Service
+Database Access Layer
 
----
+
 
 ## Part B: Use Case to Component
 
@@ -289,12 +289,6 @@ CampusFix enables students and staff to report campus maintenance issues and all
 2. **Reliability & Persistence Across Releases:** Core workflows and ticket state changes (assignments, status updates, and audit history) must survive redeployment (`v0.2.0`+) and pass automated checks before reaching `main
 3. **Maintainability & Testability:** Modular code, clear naming, and automated unit/integration tests keep regressions visible early and make changes safe across a five-person team
 
-## 3. Standards
-- **Coding Style:** Follow your project language's standard formatter and linter
-- Naming: Use `camelCase` or `snake_case` consistently per language conventions for variables/functions, `PascalCase` for classes/components/types, and descriptive nouns/verbs rather than single-letter or vague names.
-- **Commits:** Write concise, imperative commit messages
-- **Branches:** Never push directly to `main`. Use short-lived feature/fix branches per task
-- documents-plan.md`, `docs/traceability.md`, `docs/metrics.md`, `docs/estimate.md`, and `docs/conflict-log.md` accurate and aligned with implemented behavior
 
 ## 4. Reviews
 - **What Is Reviewed:** Every pull request (code, tests, migrations/persistence logic, and relevant documentation or traceability updates)
