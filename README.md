@@ -322,3 +322,91 @@ CampusFix enables students and staff to report campus maintenance issues and all
 - Muli Greta (`Sct-253-026/2024`):** `[Insert owned subsystem/features, PRs, and reviews]`
 - Osoro Lynn (`Sct-253-028/2024`):** `[Insert owned subsystem/features, PRs, and reviews]`
 
+
+
+README.md
+WEEK/ 9 
+None
+Leslie Kamau - Sct-253-012/2022 - Backend & Validation / QA Lead
+Obande Edgar - Sct-253-041/2023 - Frontend & Interface Lead
+Oino Peauttoh - Sct-253-019/2023 - Core Logic & API Lead
+Muli Greta - Sct-253-026/2024 - Database & Persistence Lead
+Osoro Lynn - Sct-253-028/2024 - DevOps, CI/CD & Release Lead
+Live URL: https://campusfix.example.com
+
+# CampusFix
+
+CampusFix is a web-based campus maintenance and issue-reporting system that lets students and staff report facility problems, track ticket status, and persist issue records in a database.
+
+
+## Expected Behavior
+
+
+## Actual Behavior
+
+
+## Environment / Logs
+# Merge Conflict Log
+
+## Conflict 1: Validation Rules (`src/validators/issueValidator.js`)
+* **Pull Requests Involved:** PR #4 (`feature/issue-validation` by Leslie Kamau) and PR #9 (`fix/location-validation` by Leslie Kamau / teammate branch)
+* **Conflicting Lines:** Title minimum/maximum length and location normalization rules in `validateIssueInput()`
+* **Who Resolved It:** Leslie Kamau (in coordination with the first PR's author/reviewer)
+* **Resolution Decision:** Kept the stricter required-field and length checks from the merged `main` branch while merging the trimmed location check and allowed-category array so both features worked together.
+* **Post-Resolution Tests:** Ran `npm test` locally and verified CI passed green before merging.
+* # Deployment Log
+
+## 1. Data Persistence Across Redeploy
+* **Action:** Created ticket `#CF-101` ("Broken projector in Lab 2") on the live URL, triggered a redeploy from `main`, and refreshed the ticket list.
+* **Result:** Ticket `#CF-101` remained visible with identical details and status, confirming persistent database storage.
+
+## 2. Automatic Deploy & `/health` Endpoint
+* **Auto-Deploy Check:** Updated visible heading text in a PR merged to `main`; verified the live page updated automatically after build completion.
+* **`/health` Check:** Verified `/health` returns HTTP 200 with database connectivity status and current release version (`v0.1.0`).
+
+
+## 4. Rollback Drill (`v0.1.0`)
+* **Date:** `<YYYY-MM-DD>`
+* **Versions:** Deployed `<bad-commit-or-version>` with an intentionally broken configuration/setting, observed failure/degraded `/health`, then rolled back to `v0.1.0`.
+* **Duration:** `<e.g., 4 minutes>`
+* **Post-Rollback Checks:** Confirmed `/health` returned healthy status with version `v0.1.0` and existing tickets were intact.
+* # CampusFix Project Plan (Weeks 9–14)
+
+## Objectives and Constraints
+* **Objective:** Deliver a reliable, tested CampusFix web application with end-to-end issue reporting, status tracking, and automated CI/CD deployment.
+* **Constraints:** Student schedule alongside coursework, free/student hosting tier limits, and strict PR + CI rules on `main`.
+
+## Team Members and Roles
+* **Leslie Kamau (`Sct-253-012/2022`):** Backend Validation & QA Lead
+* **Obande Edgar (`Sct-253-041/2023`):** Frontend & Interface Lead
+* **Oino Peauttoh (`Sct-253-019/2023`):** Core Logic & API Lead
+* **Muli Greta (`Sct-253-026/2024`):** Database & Persistence Lead
+* **Osoro Lynn (`Sct-253-028/2024`):** DevOps, CI/CD & Release Lead
+
+
+
+## Schedule & Task Table (Linked to Issues)
+| Task | Owner | Target Date | Deliverable / Milestone | Issue |
+
+| Workflow, branch protection & templates | Osoro Lynn | Week 9 | `docs/workflow.md`, PR/Issue templates, `v0.1.0` live | #1, #2, #8 |
+| Report Issue UI & ticket list | Obande Edgar | Week 9 | Working form & list view | #3 |
+| Input validation & test suite | Leslie Kamau | Week 9 | Validator module & unit tests | #4, #7, #9 |
+| Ticket service logic | Oino Peauttoh | Week 9 | Issue creation & retrieval logic | #5 |
+| Persistent DB & `/health` endpoint | Muli Greta | Week 9 | Database persistence & health check | #6 |
+| Plan, risk register, logs & reflections | Leslie Kamau | Week 9 | Complete Week 9 `docs/` artifacts | #10 |
+| Filtering & search | Obande Edgar | Week 10 | Filter/search UI & query support | #11 |
+| Status transition logic | Oino Peauttoh | Week 11 | Ticket lifecycle state transitions | #12 |
+| DB indexing & pagination | Muli Greta | Week 12 | Faster queries on larger datasets | #13 |
+| Integration testing | Oino Peauttoh | Week 13 | API & DB integration test suite | #14 |
+| Final QA & release | Muli Greta | Week 14 | Final verified release & handoff | #15 |
+# CampusFix Risk Register
+
+| ID | Risk | Type | Likelihood | Impact | Strategy | Owner | Mitigation / Response Plan |
+
+| R1 | Host outage or deployment failure on live platform | Technology | Medium | High | Contingency | Osoro Lynn | Monitor `/health` and host logs; roll back to last known good tag (`v0.1.0`) and re-verify DB connection. |
+| R2 | Frequent merge conflicts as 5 members edit shared code | People | High | Medium | Minimise | Leslie Kamau | Use small task branches, pull `main` often, resolve conflicts with co-author, and run tests before merge. |
+| R3 | Accidental commit of API keys or DB credentials | Tools | Low | High | Avoid | Osoro Lynn | Store secrets only in env vars, keep `.env.example` names-only, and audit git history before releases. |
+| R4 | Scope creep beyond core maintenance ticketing | Requirements | Medium | Medium | Avoid | Oino Peauttoh | Prioritize core use cases first and defer optional enhancements to later weeks/issues. |
+| R5 | Underestimating time needed for debugging/CI setup | Estimation | Medium | Medium | Minimise | Leslie Kamau | Break tasks into small PRs early in the week and buffer time for reviews and fixes. |
+| R6 | Teammate unavailability due to exams or timetable clashes | Organisation | Medium | Medium | Contingency | Obande Edgar | Document interfaces clearly, reassign blocking tasks early, and review PRs asynchronously. |
+
