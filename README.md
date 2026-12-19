@@ -546,4 +546,214 @@ Formula: $E = \frac{O + 4M + P}{6}$
 README.md
 WEEK/ 12
 
+# Change Request: CR-01
+
+* **Request ID:** CR-01 (Linked GitHub Issue: `#42`)
+* **Requested By:** Campus Facilities Management / Course Lecturer (ICS 2314)
+* **Date Logged:** 2026-12-15
+* **Title:** Add Ticket Priority Levels and Automated SLA Escalation Rules
+* **Description:** Currently, CampusFix processes all maintenance tickets in strict FIFO order without urgency differentiation. Facilities staff require a `priority` field (`Low`, `Medium`, `High`, `Urgent`) on all maintenance tickets (defaulting to `Medium` when omitted) and an automated SLA check that flags overdue `High` and `Urgent` tickets for escalation.
+* **Classification Type:** **Functionality Addition**
+  * **Reason:** The existing system operates without defects per original specification, and no external OS/runtime environment has changed; this introduces a new business capability (urgency-based triage and SLA tracking) requested post-release.
+* **Priority:** High
+* **Affected Items:**
+  * **Requirements:** `REQ-04` (Ticket Creation), `REQ-09` (Ticket Queue & Triage), `REQ-12` (Supervisor Notifications)
+  * **Design:** Ticket Entity Schema, Sequence Diagram `SEQ-02` (Submit Ticket), Class Diagram `CLS-01` (`Ticket`, `TriageService`)
+  * **Code:** `src/models/ticket.py`, `src/services/triage_service.py`, `src/api/tickets_controller.py`, `src/ui/dashboard.js`, `migrations/002_add_ticket_priority.sql`
+  * **Tests:** `tests/test_triage_service.py`, `tests/test_tickets_api.py`, `tests/test_migrations.py`
+  * **Documentation:** `docs/SRS.md`, `docs/use-cases.md`, `docs/traceability-matrix.md`, `docs/glossary.md`, `CHANGELOG.md`
+* **Decision:** **Accepted**
+  * **Decided By:** CampusFix Change Control Board (Leslie Kamau, Obande Edgar, Oino Peauttoh, Muli Greta, Osoro Lynn)
+  * **Rationale:** High operational value for campus safety (e.g., burst pipes or electrical hazards require immediate escalation), low architectural risk, and fits within the Week 13 maintenance window.
+
+# Impact Analysis: CR-01 (Ticket Priority & SLA Escalation)
+
+## 1. Traceability & Affected Artifacts
+* **Requirements (`docs/SRS.md`):**
+  * Update `FR-04` to accept an optional `priority` attribute (`Low`, `Medium`, `High`, `Urgent`), defaulting to `Medium`.
+  * Add `FR-15`: Tickets marked `Urgent` must set an SLA deadline of 4 hours; `High` sets 24 hours; `Medium` sets 72 hours; `Low` sets 168 hours.
+* **Design (`docs/diagrams/`):**
+  * Update `Ticket` class in `CLS-01` to include `priority: PriorityEnum` and `sla_due_at: datetime`.
+  * Update `SEQ-02` to include `TriageService.assign_sla(ticket)` during ticket creation.
+* **Code Files & Functions:**
+  * `src/models/ticket.py` -> `Ticket.__init__()`, `Ticket.to_dict()` (Owner: Oino Peauttoh)
+  * `src/services/triage_service.py` -> `calculate_sla_deadline()`, `is_ticket_overdue()` (Owner: Leslie Kamau)
+  * `src/api/tickets_controller.py` -> `create_ticket()`, `update_ticket_priority()` (Owner: Obande Edgar)
+  * `src/services/notification_service.py` -> `dispatch_escalation_alert()` (Owner: Osoro Lynn)
+  * `src/ui/dashboard.js` -> `renderTicketRow()`, `filterByPriority()` (Owner: Muli Greta)
+* **Tests (Unit, Integration, Boundary & Abnormal):**
+  * Unit tests for SLA calculation across all 4 priority tiers (`test_triage_service.py`).
+  * **Boundary tests:** Ticket evaluated at exact SLA expiration timestamp (`now == sla_due_at`) and 1 second past (`now == sla_due_at + 1s`).
+  * **Abnormal input tests:** Submitting invalid priority strings (e.g., `"CRITICAL"`, `""`, `None`, SQL injection payload, numeric `999`) returns `400 Bad Request` without crashing.
+* **Database & Stored Data:**
+  * **Yes — Schema Change Required:** Add `priority VARCHAR(16) NOT NULL DEFAULT 'Medium'` and `sla_due_at TIMESTAMP NULL` to the `tickets` table.
+  * **Migration Strategy:** Idempotent SQL/Python migration (`migrations/002_add_ticket_priority.py`) that checks column existence before altering and backfills existing rows safely.
+* **Other Systems:**
+  * Email/Webhook alert templates (`notification_service`) must include `[URGENT]` prefix in subject lines.
+
+## 2. Risk Assessment
+| Risk ID | Risk Description | Likelihood | Impact | Mitigation |
+| :--- | :--- | :--- | :--- | :--- |
+| **RSK-01** | Existing tickets in production have `NULL` priority, breaking UI sorting/filtering. | Medium | High | Backfill all legacy records with `'Medium'` and default `sla_due_at` in migration script. |
+| **RSK-02** | Rollback to `v1.0.0` fails if `v1.0.0` uses strict `SELECT *` ORM mapping against extra columns. | Low | High | Verify `v1.0.0` model ignores unknown columns, or keep rollback down-script tested on staging copy. |
+| **RSK-03** | Timezone mismatch (UTC vs EAT `UTC+3`) causes premature SLA escalation. | Medium | Medium | Store and compare all `sla_due_at` timestamps strictly in UTC. |
+
+## 3. Three-Point Effort Estimates (Person-Days)
+Formula: $E = \frac{O + 4M + P}{6}$
+
+| Task | Owner | Optimistic ($O$) | Most Likely ($M$) | Pessimistic ($P$) | Expected ($E$) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| DB Migration & Model Update | Oino Peauttoh | 0.25 | 0.50 | 1.00 | **0.54** |
+| Triage & SLA Engine + Tests | Leslie Kamau | 0.50 | 0.75 | 1.25 | **0.79** |
+| Ticket API Validation & Endpoints | Obande Edgar | 0.25 | 0.50 | 0.75 | **0.50** |
+| Escalation Alert Integration | Osoro Lynn | 0.25 | 0.50 | 1.00 | **0.54** |
+| Dashboard Priority Filter & Badges | Muli Greta | 0.50 | 0.75 | 1.25 | **0.79** |
+| Regression, Release & Rollback Drill | Full Team | 0.25 | 0.50 | 0.75 | **0.50** |
+| **Subtotal** | | | | | **3.66** |
+| **Contingency Buffer (20%)** | | | | | **0.73** |
+| **Total Estimated Effort** | | | | | **4.39 person-days** |
+
+## [v1.1.0] - 2026-12-15
+* **Version Bump Rationale:** **Minor (`1.1.0`)** — Adds backward-compatible ticket priority classification and SLA escalation functionality (`CR-01`) without breaking existing API clients (omitting `priority` safely defaults to `Medium`).
+* **Change Request:** `CR-01` (Issue `#42`)
+* **What Changed:**
+  * Added `priority` (`Low`, `Medium`, `High`, `Urgent`) and `sla_due_at` fields to maintenance tickets.
+  * Added automated SLA deadline calculation (`4h` Urgent, `24h` High, `72h` Medium, `168h` Low) and overdue escalation alerts.
+  * Added priority filter controls and urgency badges on the technician dashboard.
+* **Behavioral Differences:**
+  * Newly submitted tickets without a `priority` field now automatically receive `priority = "Medium"` and a 72-hour SLA timestamp instead of remaining unprioritized.
+  * Overdue `High` and `Urgent` tickets now trigger supervisor alert banners and `[URGENT]` email notifications.
+# Deployment & Rollback Log
+
+## Release `v1.1.0` (CR-01)
+* **Date:** 2026-12-15
+* **Deployed Commit / Tag:** `v1.1.0`
+* **Live Health Endpoint Check (`/health`):**
+  * Response: `{"status": "ok", "version": "1.1.0", "db_migration": "002_applied"}`
+* **Live Verification Checks:**
+  1. Verified legacy tickets created under `v1.0.0` still load intact with backfilled `priority: "Medium"`.
+  2. Submitted a test ticket with `priority: "Urgent"` and confirmed `sla_due_at` was set to `+4 hours` UTC and appeared at the top of the technician queue.
+
+---
+
+## Rollback Drill (`v1.1.0` -> `v1.0.0` -> `v1.1.0`)
+* **Date & Start Time:** 2026-12-15 15:10 EAT
+* **Total Duration:** 6 minutes 20 seconds
+* **Steps Executed:**
+  1. Triggered platform rollback / redeployed git tag `v1.0.0` (`15:10` – `15:12 EAT`).
+  2. Queried `/health` endpoint -> confirmed `"version": "1.0.0"`.
+  3. Tested `v1.0.0` live functionality: listed existing tickets and submitted a standard ticket without `priority` -> succeeded (`HTTP 201`), confirming backward compatibility with the migrated database schema.
+  4. Rolled forward to tag `v1.1.0` (`15:14` – `15:16 EAT`), re-ran idempotent migration check (`002_add_ticket_priority.py`), and verified `/health` returned `"version": "1.1.0"`.
+* **Contingency Plan if Migration Broke `v1.0.0`:**
+  * Because `002_add_ticket_priority.py` is strictly additive (adds nullable/defaulted columns without dropping or renaming `v1.0.0` columns), `v1.0.0` continued operating cleanly. If `v1.0.0` had failed due to strict schema validation, we would restore the pre-release database snapshot (`backup_pre_v1.1.0.sql`) taken immediately before deployment, verify `v1.0.0` health, and patch `v1.1.0` before re-attempting rollout.
+
+---
+
+## First-Hour Post-Release Monitoring (`15:17` – `16:17 EAT`)
+* **Health Endpoint Polling:** Checked `/health` every 10 minutes — `100%` uptime (`HTTP 200`, `"version": "1.1.0"`).
+* **Observed Log Warnings / Errors & Actions Taken:**
+  * `15:34 EAT` — `WARNING: InvalidPriorityError: Unsupported priority level: 'urgent'` (lowercase input from manual QA test).
+  * **Action Taken:** Confirmed API properly returned `HTTP 400` with descriptive JSON error message (`Allowed values: Low, Medium, High, Urgent`); no unhandled `500` errors occurred.
+
+# Estimate vs. Actual Effort: CR-01
+
+| Task | Owner | Estimated ($E$, person-days) | Actual (person-days) | Variance (`Actual - Est`) | Notes |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| DB Migration & Model Update | Oino Peauttoh | 0.54 | 0.50 | -0.04 | SQLite/SQL column check was straightforward. |
+| Triage & SLA Engine + Tests | Leslie Kamau | 0.79 | 0.75 | -0.04 | TDD boundary tests caught timezone handling early. |
+| Ticket API Validation & Endpoints | Obande Edgar | 0.50 | 0.55 | +0.05 | Extra time spent aligning error payload format with UI. |
+| Escalation Alert Integration | Osoro Lynn | 0.54 | 0.85 | +0.31 | Debugging mock SMTP/alert formatting took longer than expected. |
+| Dashboard Priority Filter & Badges | Muli Greta | 0.79 | 1.10 | +0.31 | CSS badge responsiveness and state sync after priority edits added work. |
+| Regression, Release & Rollback Drill | Full Team | 0.50 | 0.60 | +0.10 | Resolving `CNF-01` merge conflict and documenting drill timings. |
+| **Total (incl. 20% contingency)** | **Team** | **4.39** | **4.35** | **-0.04** | Overall total fell within the 20% contingency buffer. |
+
+## Reflection
+* **Closest Estimate:** **DB Migration & Model Update** (Oino Peauttoh) and **Triage & SLA Engine** (Leslie Kamau), each within `0.04` person-days of the three-point expected estimate because the business rules and schema changes were isolated and well-defined in `CR-01-impact.md`.
+* **Furthest Estimate:** **Dashboard Priority Filter & Badges** (Muli Greta, `+0.31` person-days) and **Escalation Alert Integration** (Osoro Lynn, `+0.31` person-days). UI state synchronization and external notification formatting had hidden edge cases not captured in the initial optimistic estimate.
+* **What We Would Change Next Time:** Break UI tasks into separate state-management and styling subtasks during impact analysis, and define shared API error contracts before parallel branch development begins.
+
+# Individual Refactoring Report — Leslie Kamau (`Sct-253-012/2022`)
+
+* **Subsystem:** Ticket Triage & SLA Engine (`src/services/triage_service.py`)
+* **Refactoring Commit:** `[commit-hash]` — `Refactor: extract SLA threshold lookup and guard clause in triage_service`
+* **Pull Request:** `#51` (`refactor/leslie-triage-smell`)
+
+## 1. Code Smell Identified
+* **Smell Type:** Long Method & Repeated Conditional Logic (`if/elif` chain for priority thresholds mixed with timestamp parsing).
+* **Location:** `src/services/triage_service.py` (lines 18–46 in `v1.1.0`).
+* **Original Snippet:**
+  ```python
+  def evaluate_ticket_triage(ticket_dict, now=None):
+      if "priority" not in ticket_dict or ticket_dict["priority"] is None:
+          p = "Medium"
+      else:
+          p = ticket_dict["priority"]
+      if p == "Urgent":
+          hours = 4
+      elif p == "High":
+          hours = 24
+      elif p == "Medium":
+          hours = 72
+      elif p == "Low":
+          hours = 168
+      else:
+          raise InvalidPriorityError(f"Unsupported priority level: {p!r}")
+      # ... mixed with formatting and overdue status string building
+
+
+
+README.md
+WEEK/ 14
+
+
+# Defence File — Leslie Kamau (`Sct-253-012/2022`)
+
+## My Contribution
+I owned the **[insert your subsystem, e.g., Issue Reporting & Status Tracking / Notification & Assignment]** subsystem for **CampusFix**, including **[list 2–3 core features or endpoints you built]**. I implemented **[key backend/frontend logic, validation, or database integration]** and collaborated with the team to integrate it with the shared data model and live release[span_8](start_span)[span_8](end_span).
+
+## Evidence
+- **Key Commits:** `[link to commit 1]`, `[link to commit 2]`, `[link to commit 3]`, `[link to commit 4]` *(ensure at least 4 meaningful commits under your name)*[span_9](start_span)[span_9](end_span)[span_10](start_span)[span_10](end_span)
+- **Pull Requests (Authored):** `[link to PR #]`, `[link to PR #]` *(small, linked to issues, using the PR template)*[span_11](start_span)[span_11](end_span)
+- **Code Reviews Given & Received:**
+  - Reviewed: `[link to PR # reviewed for teammate]`
+  - Received review on: `[link to your PR #]`[span_12](start_span)[span_12](end_span)
+- **Subsystem Test Plan, Test Cases & Results:** `[link to individual test cases & results]`[span_13](start_span)[span_13](end_span)[span_14](start_span)[span_14](end_span)
+- **Defect Records:** `[link to individual defect records / issues]`[span_15](start_span)[span_15](end_span)[span_16](start_span)[span_16](end_span)
+- **Effort Log & Component Statement:** `[link to effort log]`, `[link to component statement]`[span_17](start_span)[span_17](end_span)
+
+## Three Decisions
+1. **[Decision Title 1]**
+   - **I chose:** `[Option X]`
+   - **Because of:** `[Reason Y — e.g., reliability, latency, simplicity, team workflow]`
+   - **I rejected:** `[Alternative Z]`
+   - **The cost is:** `[Trade-off / limitation introduced]`[span_18](start_span)[span_18](end_span)
+
+2. **[Decision Title 2]**
+   - **I chose:** `[Option X]`
+   - **Because of:** `[Reason Y]`
+   - **I rejected:** `[Alternative Z]`
+   - **The cost is:** `[Trade-off / limitation introduced]`[span_19](start_span)[span_19](end_span)
+
+3. **[Decision Title 3]**
+   - **I chose:** `[Option X]`
+   - **Because of:** `[Reason Y]`
+   - **I rejected:** `[Alternative Z]`
+   - **The cost is:** `[Trade-off / limitation introduced]`[span_20](start_span)[span_20](end_span)
+
+## Change and Refactor
+- **Week 13 Change Request:** `[Describe what changed in Week 13 and link to the PR/commit]`[span_21](start_span)[span_21](end_span)[span_22](start_span)[span_22](end_span)
+- **Refactoring:** `[Describe how you cleaned up or restructured code without changing external behavior, and link to the PR/commit]`[span_23](start_span)[span_23](end_span)
+
+## Live System
+- **Feature/Component:** `[Name one feature in the live system you built]`
+- **How to reach it:** `[Step-by-step path from the live URL, e.g., log in with the demo reporter account -> navigate to /reports/new -> submit a campus issue]`[span_24](start_span)[span_24](end_span)[span_25](start_span)[span_25](end_span)
+
+## What I Would Do Differently
+`[Write one honest reflection — e.g., writing integration/validation tests earlier, scoping PRs even smaller, or verifying edge cases before merging.]`[span_26](start_span)[span_26](end_span)[span_27](start_span)[span_27](end_span)
+
+
+
+
+
+
 
