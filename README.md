@@ -218,17 +218,15 @@ UC-06 View Maintenance Analytics | Client Web App, API Gateway Router, Analytics
 
 
 
-
-
+README.md
+WEEK 7/ DESIGN II-SPEC.md
 Leslie Kamau - Sct-253-012/2022
 Obande Edgar - Sct-253-041/2023 
 Oino Peauttoh - Sct-253-019/2023
 Muli Greta - Sct-253-026/2024 
 Osoro Lynn - Sct-253-028/2024
 campus-team-alpha
-├── README.md
-architeture.md
-├── WEEK 7/ DESIGNII-SPEC.md
+
 
 
 My component:
@@ -270,6 +268,10 @@ Live URL: https://campusfix-team.onrender.com
 
 
 
+
+README.md
+WEEK/ 8 TESTING-DEBUGGING.md
+
 # CampusFix Quality plan
 
 Leslie Kamau Sct-253-012/2022
@@ -277,8 +279,7 @@ Obande Edgar Sct-253-041/2023
 Oino Peauttoh Sct-253-019/2023
 Muli Greta Sct-253-026/2024
 Osoro Lynn Sct-253-028/2024
-README.md
-WEEK/8 quality-plan.md
+
 
 
 ## 1. Introduction
@@ -325,8 +326,8 @@ CampusFix enables students and staff to report campus maintenance issues and all
 
 
 README.md
-WEEK/ 9 
-None
+WEEK/ 9 PROJECT-MANAGEMENT.md
+
 Leslie Kamau - Sct-253-012/2022 - Backend & Validation / QA Lead
 Obande Edgar - Sct-253-041/2023 - Frontend & Interface Lead
 Oino Peauttoh - Sct-253-019/2023 - Core Logic & API Lead
@@ -416,7 +417,7 @@ R5  Underestimating time needed for debugging/CI setup  Estimation  Medium  Medi
 
 
 README.md
-WEEK/ 10
+WEEK/ 10 SOFTWARE-QUALITY-ASSUARANCE.md
 
 Individual Deliverables (Leslie Kamau):
 At least 3+ merged PRs linked to issues (and at least 4 meaningful commits total across checkpoints), plus at least 3 bad-input test cases for your subsystem and tests proving unauthorized users are refused.  
@@ -544,7 +545,7 @@ Formula: $E = \frac{O + 4M + P}{6}$
   
   
 README.md
-WEEK/ 12
+WEEK/ 12 CASETOOLS-INTEGRATION.md
 
 # Change Request: CR-01
 
@@ -629,31 +630,30 @@ Formula: $E = \frac{O + 4M + P}{6}$
 * **Date:** 2026-12-15
 * **Deployed Commit / Tag:** `v1.1.0`
 * **Live Health Endpoint Check (`/health`):**
-  * Response: `{"status": "ok", "version": "1.1.0", "db_migration": "002_applied"}`
 * **Live Verification Checks:**
-  1. Verified legacy tickets created under `v1.0.0` still load intact with backfilled `priority: "Medium"`.
-  2. Submitted a test ticket with `priority: "Urgent"` and confirmed `sla_due_at` was set to `+4 hours` UTC and appeared at the top of the technician queue.
+  1. Verified legacy tickets created under `v1.0.0` still load intact with backfilled `priority: "medium"
+  2. Submitted a test ticket with `priority: "Urgent"
 
----
+
 
 ## Rollback Drill (`v1.1.0` -> `v1.0.0` -> `v1.1.0`)
 * **Date & Start Time:** 2026-12-15 15:10 EAT
 * **Total Duration:** 6 minutes 20 seconds
 * **Steps Executed:**
-  1. Triggered platform rollback / redeployed git tag `v1.0.0` (`15:10` – `15:12 EAT`).
+  1. Triggered platform rollback / redeployed git tag
   2. Queried `/health` endpoint -> confirmed `"version": "1.0.0"`.
-  3. Tested `v1.0.0` live functionality: listed existing tickets and submitted a standard ticket without `priority` -> succeeded (`HTTP 201`), confirming backward compatibility with the migrated database schema.
-  4. Rolled forward to tag `v1.1.0` (`15:14` – `15:16 EAT`), re-ran idempotent migration check (`002_add_ticket_priority.py`), and verified `/health` returned `"version": "1.1.0"`.
+  3. Tested `v1.0.0` live functionality:
+  4. Rolled forward to tag
 * **Contingency Plan if Migration Broke `v1.0.0`:**
-  * Because `002_add_ticket_priority.py` is strictly additive (adds nullable/defaulted columns without dropping or renaming `v1.0.0` columns), `v1.0.0` continued operating cleanly. If `v1.0.0` had failed due to strict schema validation, we would restore the pre-release database snapshot (`backup_pre_v1.1.0.sql`) taken immediately before deployment, verify `v1.0.0` health, and patch `v1.1.0` before re-attempting rollout.
 
----
+
+README.md 
+WEEK/ 13 SOFTWARE MAINTENANCE.md
 
 ## First-Hour Post-Release Monitoring (`15:17` – `16:17 EAT`)
-* **Health Endpoint Polling:** Checked `/health` every 10 minutes — `100%` uptime (`HTTP 200`, `"version": "1.1.0"`).
+* **Health Endpoint Polling:** 
 * **Observed Log Warnings / Errors & Actions Taken:**
-  * `15:34 EAT` — `WARNING: InvalidPriorityError: Unsupported priority level: 'urgent'` (lowercase input from manual QA test).
-  * **Action Taken:** Confirmed API properly returned `HTTP 400` with descriptive JSON error message (`Allowed values: Low, Medium, High, Urgent`); no unhandled `500` errors occurred.
+  * **Action Taken:** 
 
 # Estimate vs. Actual Effort: CR-01
 
@@ -667,72 +667,47 @@ Formula: $E = \frac{O + 4M + P}{6}$
 | Regression, Release & Rollback Drill | Full Team | 0.50 | 0.60 | +0.10 | Resolving `CNF-01` merge conflict and documenting drill timings. |
 | **Total (incl. 20% contingency)** | **Team** | **4.39** | **4.35** | **-0.04** | Overall total fell within the 20% contingency buffer. |
 
-## Reflection
 * **Closest Estimate:** **DB Migration & Model Update** (Oino Peauttoh) and **Triage & SLA Engine** (Leslie Kamau), each within `0.04` person-days of the three-point expected estimate because the business rules and schema changes were isolated and well-defined in `CR-01-impact.md`.
 * **Furthest Estimate:** **Dashboard Priority Filter & Badges** (Muli Greta, `+0.31` person-days) and **Escalation Alert Integration** (Osoro Lynn, `+0.31` person-days). UI state synchronization and external notification formatting had hidden edge cases not captured in the initial optimistic estimate.
-* **What We Would Change Next Time:** Break UI tasks into separate state-management and styling subtasks during impact analysis, and define shared API error contracts before parallel branch development begins.
+
 
 # Individual Refactoring Report — Leslie Kamau (`Sct-253-012/2022`)
 
-* **Subsystem:** Ticket Triage & SLA Engine (`src/services/triage_service.py`)
-* **Refactoring Commit:** `[commit-hash]` — `Refactor: extract SLA threshold lookup and guard clause in triage_service`
+* **Subsystem:** Ticket Triage & SLA Engine 
+* **Refactoring Commit:** `[commit-hash]` 
 * **Pull Request:** `#51` (`refactor/leslie-triage-smell`)
-
-## 1. Code Smell Identified
-* **Smell Type:** Long Method & Repeated Conditional Logic (`if/elif` chain for priority thresholds mixed with timestamp parsing).
-* **Location:** `src/services/triage_service.py` (lines 18–46 in `v1.1.0`).
-* **Original Snippet:**
-  ```python
-  def evaluate_ticket_triage(ticket_dict, now=None):
-      if "priority" not in ticket_dict or ticket_dict["priority"] is None:
-          p = "Medium"
-      else:
-          p = ticket_dict["priority"]
-      if p == "Urgent":
-          hours = 4
-      elif p == "High":
-          hours = 24
-      elif p == "Medium":
-          hours = 72
-      elif p == "Low":
-          hours = 168
-      else:
-          raise InvalidPriorityError(f"Unsupported priority level: {p!r}")
-      # ... mixed with formatting and overdue status string building
 
 
 
 README.md
-WEEK/ 14 final-integration.md
+WEEK/ 14 FINAL-INTEGRATION.md
 
 
 # Defence File — Leslie Kamau (`Sct-253-012/2022`)
 
 ## My Contribution
-I owned the **[insert your subsystem, e.g., Issue Reporting & Status Tracking / Notification & Assignment]** subsystem for **CampusFix**, including **[list 2–3 core features or endpoints you built]**. I implemented **[key backend/frontend logic, validation, or database integration]** and collaborated with the team to integrate it with the shared data model and live release[span_8](start_span)[span_8](end_span).
+I owned the **[insert your subsystem, e.g., Issue Reporting & Status Tracking / Notification & Assignment]** subsystem for **CampusFix**, including **[list 2–3 core features or endpoints you built]**. I implemented **[key backend/frontend logic, validation, or database integration]** and collaborated with the team to integrate it with the shared data model and live release
 
 ## Evidence
-- **Key Commits:** `[link to commit 1]`, `[link to commit 2]`, `[link to commit 3]`, `[link to commit 4]` *(ensure at least 4 meaningful commits under your name)*[span_9](start_span)[span_9](end_span)[span_10](start_span)[span_10](end_span)
-- **Pull Requests (Authored):** `[link to PR #]`, `[link to PR #]` *(small, linked to issues, using the PR template)*[span_11](start_span)[span_11](end_span)
+- **Key Commits:**
+- **Pull Requests (Authored):** 
 - **Code Reviews Given & Received:**
-  - Reviewed: `[link to PR # reviewed for teammate]`
-  - Received review on: `[link to your PR #]`[span_12](start_span)[span_12](end_span)
-- **Subsystem Test Plan, Test Cases & Results:** `[link to individual test cases & results]`[span_13](start_span)[span_13](end_span)[span_14](start_span)[span_14](end_span)
-- **Defect Records:** `[link to individual defect records / issues]`[span_15](start_span)[span_15](end_span)[span_16](start_span)[span_16](end_span)
-- **Effort Log & Component Statement:** `[link to effort log]`, `[link to component statement]`[span_17](start_span)[span_17](end_span)
+- **Subsystem Test Plan, Test Cases & Results:** 
+- **Defect Records:** `
+- **Effort Log & Component Statement:** 
 
 ## Three Decisions
 1. **[Decision Title 1]**
    - **I chose:** `[Option X]`
    - **Because of:** `[Reason Y — e.g., reliability, latency, simplicity, team workflow]`
    - **I rejected:** `[Alternative Z]`
-   - **The cost is:** `[Trade-off / limitation introduced]`[span_18](start_span)[span_18](end_span)
+   - **The cost is:** 
 
 2. **[Decision Title 2]**
    - **I chose:** `[Option X]`
    - **Because of:** `[Reason Y]`
    - **I rejected:** `[Alternative Z]`
-   - **The cost is:** `[Trade-off / limitation introduced]`[span_19](start_span)[span_19](end_span)
+   - **The cost is:** 
 
 3. **[Decision Title 3]**
    - **I chose:** `[Option X]`
