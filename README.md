@@ -2,7 +2,7 @@ Multimedia university of Kenya
 Leslie Kamau
 Sct-253-012/2022
 README.md
-week/ 4 use-case-models
+week/ 4 use-case-models.md
 
 @startuml
 
@@ -130,11 +130,11 @@ FR7 Administrators can export summary reports  UC6 (Generate Maintenance Report)
 
 Leslie Kamau Sct-253-012/2022
 README.md
-WEEK/ 5 DESIGN-SPEC.MD
+WEEK/ 5 DESIGN-SPEC.md
  CampusFix Architecture & Design Rationale
 
  1. System Overview
-CampusFix is an online issue-reporting and tracking platform designed for Multimedia University of Kenya to streamline campus maintenance workflows. The system enables students and staff to submit maintenance requests, allows facility managers to assign tasks to technicians, and provides administration with real-time analytics on repair status. The system boundary encompasses the CampusFix web application (client interface, backend API server, background notification worker, and database). External actors sitting outside the boundary include Students, Staff/Technicians, **Facility Administrators**, and external third-party services (**Google OAuth** and **Twilio/SendGrid Communications Gateway**).
+CampusFix is an online issue-reporting and tracking platform designed for Multimedia University of Kenya to streamline campus maintenance workflows. The system enables students and staff to submit maintenance requests, allows facility managers to assign tasks to technicians, and provides administration with real-time analytics on repair status. The system boundary encompasses the CampusFix web application (client interface, backend API server, background notification worker, and database). External actors sitting outside the boundary include Students, Staff/Technicians.
 
  2. Constraints
 1. Technical Constraint:** The backend must be containerized and deployed within lightweight server environments with limited RAM (max 1 GB RAM allocated to application runtime). *This limits component choices to lightweight runtime frameworks (e.g., Node.js/TypeScript) rather than heavy enterprise suites.*
@@ -703,7 +703,7 @@ Formula: $E = \frac{O + 4M + P}{6}$
 
 
 README.md
-WEEK/ 14
+WEEK/ 14 final-integration.md
 
 
 # Defence File — Leslie Kamau (`Sct-253-012/2022`)
@@ -738,18 +738,17 @@ I owned the **[insert your subsystem, e.g., Issue Reporting & Status Tracking / 
    - **I chose:** `[Option X]`
    - **Because of:** `[Reason Y]`
    - **I rejected:** `[Alternative Z]`
-   - **The cost is:** `[Trade-off / limitation introduced]`[span_20](start_span)[span_20](end_span)
+   - **The cost is:** `[Trade-off / limitation introduced]`
 
 ## Change and Refactor
-- **Week 13 Change Request:** `[Describe what changed in Week 13 and link to the PR/commit]`[span_21](start_span)[span_21](end_span)[span_22](start_span)[span_22](end_span)
-- **Refactoring:** `[Describe how you cleaned up or restructured code without changing external behavior, and link to the PR/commit]`[span_23](start_span)[span_23](end_span)
+- **Week 13 Change Request:** `
+- **Refactoring:**
 
 ## Live System
-- **Feature/Component:** `[Name one feature in the live system you built]`
-- **How to reach it:** `[Step-by-step path from the live URL, e.g., log in with the demo reporter account -> navigate to /reports/new -> submit a campus issue]`[span_24](start_span)[span_24](end_span)[span_25](start_span)[span_25](end_span)
+- Feature/Component`
+- How to reach it:
 
-## What I Would Do Differently
-`[Write one honest reflection — e.g., writing integration/validation tests earlier, scoping PRs even smaller, or verifying edge cases before merging.]`[span_26](start_span)[span_26](end_span)[span_27](start_span)[span_27](end_span)
+
 
 
 
